@@ -1,10 +1,42 @@
+require('dotenv').config();
 const express = require('express');
-const app = express();
+const cors = require('cors');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const { sequelize } = require('./models');
+const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
 
-app.get('/api/health', (_req, res) => {
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    credentials: true,
+  })
+);
+app.use(express.json());
+app.use(cookieParser());
+
+app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-app.listen(3000, '127.0.0.1', () => {
-  console.log('Serveur prêt sur http://127.0.0.1:3000');
-});
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+
+async function start() {
+  try {
+    await sequelize.sync();
+    app.listen(PORT, () => {
+      console.log(`Serveur démarré sur http://localhost:${PORT}`);
+    });
+  } catch (err) {
+    console.error('Erreur au démarrage du serveur :', err);
+    process.exit(1);
+  }
+}
+
+start();

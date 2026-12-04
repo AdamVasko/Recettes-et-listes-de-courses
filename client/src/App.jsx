@@ -1,24 +1,34 @@
-import { useEffect, useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { Navbar } from './components/Navbar';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { HomePage } from './pages/HomePage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { AdminUsersPage } from './pages/AdminUsersPage';
 
 export default function App() {
-  const [message, setMessage] = useState('Vérification de l’API…')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((response) => {
-        if (!response.ok) throw new Error('Erreur API')
-        return response.json()
-      })
-      .then(({ status }) => {
-        setMessage(status === 'ok' ? 'API connectée' : 'Statut inattendu')
-      })
-      .catch(() => setMessage('API inaccessible'))
-  }, [])
-
   return (
-    <main>
-      <h1>Recettes et listes de courses</h1>
-      <p>{message}</p>
-    </main>
-  )
+    <BrowserRouter>
+      <AuthProvider>
+        <Navbar />
+        <main className="container">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route
+              path="/admin/users"
+              element={
+                <ProtectedRoute requireAdmin>
+                  <AdminUsersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </AuthProvider>
+    </BrowserRouter>
+  );
 }
