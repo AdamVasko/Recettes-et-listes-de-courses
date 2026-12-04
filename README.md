@@ -1,4 +1,3 @@
-[readme_du_projet.md](https://github.com/user-attachments/files/35875333/readme_du_projet.md)
 # Recettes et listes de courses
 
 Application web full-stack permettant de gérer des recettes de cuisine, un catalogue d'ingrédients et des listes de courses personnelles, avec gestion des rôles (`user` et `admin`) et contrôle strict des accès.
