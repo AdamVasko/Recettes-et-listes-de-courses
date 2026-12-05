@@ -8,8 +8,7 @@ export function Navbar() {
     async function handleLogout() {
         try {
             await logout();
-            navigate('/login');
-        } catch {
+        } finally {
             navigate('/login');
         }
     }
@@ -18,13 +17,21 @@ export function Navbar() {
         <header className="navbar">
             <div className="navbar-inner">
                 <Link to="/" className="navbar-brand">
-                    Recettes & Courses
+                    Recettes &amp; Courses
                 </Link>
 
-                <nav className="navbar-links">
+                <nav className="navbar-links" aria-label="Navigation principale">
                     <Link to="/">Accueil</Link>
-                    {user && user.role === 'admin' && (
-                        <Link to="/admin/users">Administration</Link>
+                    <Link to="/recipes">Recettes</Link>
+                    <Link to="/ingredients">Ingrédients</Link>
+                    {user && <Link to="/mes-recettes">Mes recettes</Link>}
+
+                    {user?.role === 'admin' && (
+                        <>
+                            <Link to="/admin/users">Utilisateurs</Link>
+                            <Link to="/admin/ingredients">Gérer les ingrédients</Link>
+                            <Link to="/admin/recipes">Modérer les recettes</Link>
+                        </>
                     )}
                 </nav>
 
@@ -34,7 +41,11 @@ export function Navbar() {
                             <span className="user-badge">
                                 {user.username} ({user.role})
                             </span>
-                            <button type="button" className="btn btn-secondary" onClick={handleLogout}>
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={handleLogout}
+                            >
                                 Déconnexion
                             </button>
                         </>
