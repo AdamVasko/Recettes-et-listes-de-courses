@@ -9,6 +9,7 @@ import { MyRecipesPage } from './pages/MyRecipesPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
+import { AdminIngredientsPage } from './pages/AdminIngredientsPage';
 
 export default function App() {
     return (
@@ -35,6 +36,14 @@ export default function App() {
                             element={
                                 <ProtectedRoute requireAdmin>
                                     <AdminUsersPage />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/admin/ingredients"
+                            element={
+                                <ProtectedRoute requireAdmin>
+                                    <AdminIngredientsPage />
                                 </ProtectedRoute>
                             }
                         />
