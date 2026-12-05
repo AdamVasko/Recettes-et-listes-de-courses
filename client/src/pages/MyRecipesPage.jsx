@@ -70,7 +70,9 @@ export function MyRecipesPage() {
             if (editing) {
                 const updated = await api.put(`/recipes/${editing.id}`, payload);
                 setRecipes((current) =>
-                    current.map((recipe) => recipe.id === updated.id ? updated : recipe),
+                    current.map((recipe) =>
+                        recipe.id === updated.id ? updated : recipe,
+                    ),
                 );
                 setEditing(null);
             } else {
@@ -93,7 +95,9 @@ export function MyRecipesPage() {
 
         try {
             await api.delete(`/recipes/${recipe.id}`);
-            setRecipes((current) => current.filter((item) => item.id !== recipe.id));
+            setRecipes((current) =>
+                current.filter((item) => item.id !== recipe.id),
+            );
             if (editing?.id === recipe.id) selectRecipe(null);
         } catch (error) {
             setDeleteError(error.message);
@@ -104,83 +108,128 @@ export function MyRecipesPage() {
 
     return (
         <section className="card">
-            <h1>Mes recettes</h1>
+            <div className="page-header">
+                <div>
+                    <h1>Mes recettes</h1>
+                    <p className="page-subtitle">
+                        Créez vos recettes personnelles et choisissez celles que
+                        vous partagez.
+                    </p>
+                </div>
+            </div>
 
             {loadError && <p role="alert">{loadError}</p>}
-            {!loadError && recipes === null && <p>Chargement…</p>}
+            {!loadError && recipes === null && (
+                <p className="status-text">Chargement…</p>
+            )}
 
             {recipes !== null && (
                 <>
-                    <h2>{editing ? `Modifier ${editing.title}` : 'Créer une recette'}</h2>
+                    <div className="form-panel">
+                        <h2>
+                            {editing
+                                ? `Modifier « ${editing.title} »`
+                                : 'Créer une recette'}
+                        </h2>
 
-                    <form key={editing?.id ?? 'new'} onSubmit={handleSubmit}>
-                        <fieldset disabled={busy}>
-                            <p>
-                                <label>
-                                    Titre
-                                    <input
-                                        name="title"
-                                        required
-                                        maxLength={255}
-                                        defaultValue={editing?.title ?? ''}
-                                    />
-                                </label>
-                            </p>
-
-                            <p>
-                                <label>
-                                    Description
-                                    <textarea
-                                        name="description"
-                                        defaultValue={editing?.description ?? ''}
-                                    />
-                                </label>
-                            </p>
-
-                            <p>
-                                <label>
-                                    Instructions
-                                    <textarea
-                                        name="instructions"
-                                        required
-                                        defaultValue={editing?.instructions ?? ''}
-                                    />
-                                </label>
-                            </p>
-
-                            <p>
-                                <label>
-                                    Temps de préparation en minutes
-                                    <input
-                                        name="prepTime"
-                                        type="number"
-                                        min="1"
-                                        step="1"
-                                        defaultValue={editing?.prepTime ?? ''}
-                                    />
-                                </label>
-                            </p>
-
-                            <h3>Ingrédients</h3>
-                            <p>Renseigne la quantité des ingrédients utilisés.</p>
-
-                            {ingredients.map((ingredient) => (
-                                <p key={ingredient.id}>
-                                    <label>
-                                        {ingredient.name} ({ingredient.unit})
+                        <form
+                            key={editing?.id ?? 'new'}
+                            onSubmit={handleSubmit}
+                        >
+                            <fieldset disabled={busy}>
+                                <div className="form-grid">
+                                    <div className="form-group">
+                                        <label htmlFor="recipe-title">Titre</label>
                                         <input
-                                            name={`quantity-${ingredient.id}`}
-                                            type="number"
-                                            min="0.01"
-                                            step="any"
-                                            defaultValue={quantities.get(ingredient.id) ?? ''}
+                                            id="recipe-title"
+                                            name="title"
+                                            required
+                                            maxLength={255}
+                                            defaultValue={editing?.title ?? ''}
                                         />
-                                    </label>
-                                </p>
-                            ))}
+                                    </div>
 
-                            <p>
-                                <label>
+                                    <div className="form-group">
+                                        <label htmlFor="recipe-prep">
+                                            Temps de préparation (min)
+                                        </label>
+                                        <input
+                                            id="recipe-prep"
+                                            name="prepTime"
+                                            type="number"
+                                            min="1"
+                                            step="1"
+                                            defaultValue={editing?.prepTime ?? ''}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div
+                                    className="form-grid section-divider"
+                                    style={{
+                                        marginTop: '1rem',
+                                        marginBottom: '1rem',
+                                    }}
+                                >
+                                    <div className="form-group">
+                                        <label htmlFor="recipe-desc">
+                                            Description
+                                        </label>
+                                        <textarea
+                                            id="recipe-desc"
+                                            name="description"
+                                            defaultValue={
+                                                editing?.description ?? ''
+                                            }
+                                        />
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label htmlFor="recipe-instructions">
+                                            Instructions
+                                        </label>
+                                        <textarea
+                                            id="recipe-instructions"
+                                            name="instructions"
+                                            required
+                                            defaultValue={
+                                                editing?.instructions ?? ''
+                                            }
+                                        />
+                                    </div>
+                                </div>
+
+                                <h3>Ingrédients</h3>
+                                <p className="page-subtitle">
+                                    Renseigne la quantité des ingrédients utilisés
+                                    dans cette recette.
+                                </p>
+
+                                <div className="ingredient-inputs-grid">
+                                    {ingredients.map((ingredient) => (
+                                        <label
+                                            key={ingredient.id}
+                                            className="ingredient-input-card"
+                                        >
+                                            <span>
+                                                {ingredient.name} ({ingredient.unit})
+                                            </span>
+                                            <input
+                                                name={`quantity-${ingredient.id}`}
+                                                type="number"
+                                                min="0.01"
+                                                step="any"
+                                                placeholder="0"
+                                                defaultValue={
+                                                    quantities.get(ingredient.id) ??
+                                                    ''
+                                                }
+                                            />
+                                        </label>
+                                    ))}
+                                </div>
+
+                                <label className="checkbox-row">
                                     <input
                                         name="isPublic"
                                         type="checkbox"
@@ -188,80 +237,147 @@ export function MyRecipesPage() {
                                     />
                                     Rendre la recette publique
                                 </label>
-                            </p>
 
-                            <button type="submit" className="btn btn-primary">
-                                {editing ? 'Enregistrer les modifications' : 'Créer la recette'}
-                            </button>
+                                <div className="actions-cell">
+                                    <button
+                                        type="submit"
+                                        className="btn btn-primary"
+                                    >
+                                        {editing
+                                            ? 'Enregistrer les modifications'
+                                            : 'Créer la recette'}
+                                    </button>
 
-                            {editing && (
-                                <button
-                                    type="button"
-                                    className="btn btn-secondary"
-                                    onClick={() => selectRecipe(null)}
+                                    {editing && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-secondary"
+                                            onClick={() => selectRecipe(null)}
+                                        >
+                                            Annuler
+                                        </button>
+                                    )}
+                                </div>
+                            </fieldset>
+
+                            {saveError && (
+                                <p
+                                    role="alert"
+                                    style={{
+                                        marginTop: '1rem',
+                                        marginBottom: 0,
+                                    }}
                                 >
-                                    Annuler
-                                </button>
+                                    {saveError}
+                                </p>
                             )}
-                        </fieldset>
+                        </form>
+                    </div>
 
-                        {saveError && <p role="alert">{saveError}</p>}
-                    </form>
-
-                    <h2>Mes recettes enregistrées</h2>
+                    <h2 className="section-divider">
+                        Mes recettes enregistrées
+                    </h2>
 
                     {deleteError && <p role="alert">{deleteError}</p>}
 
                     {recipes.length === 0 ? (
-                        <p>Tu n’as encore créé aucune recette.</p>
+                        <p className="empty-state">
+                            Tu n’as encore créé aucune recette.
+                        </p>
                     ) : (
                         <DataList
                             items={recipes}
+                            placeholder="Filtrer mes recettes..."
                             getLabel={(recipe) => recipe.title}
                             renderItem={(recipe) => (
-                                <article>
-                                    <h3>{recipe.title}</h3>
-                                    <p>{recipe.isPublic ? 'Publique' : 'Privée'}</p>
-                                    {recipe.description && <p>{recipe.description}</p>}
+                                <article className="recipe-card">
+                                    <div className="recipe-card-header">
+                                        <h3>{recipe.title}</h3>
+                                        <span
+                                            className={`pill ${
+                                                recipe.isPublic
+                                                    ? 'pill-sage'
+                                                    : 'pill-neutral'
+                                            }`}
+                                        >
+                                            {recipe.isPublic
+                                                ? 'Publique'
+                                                : 'Privée'}
+                                        </span>
+                                    </div>
 
                                     {recipe.prepTime != null && (
-                                        <p>Préparation en {recipe.prepTime} min</p>
+                                        <div className="recipe-meta">
+                                            <span className="pill pill-primary">
+                                                Préparation : {recipe.prepTime} min
+                                            </span>
+                                        </div>
                                     )}
 
-                                    <h4>Ingrédients</h4>
-                                    <ul>
-                                        {recipe.ingredients.map((ingredient) => (
-                                            <li key={ingredient.id}>
-                                                {ingredient.name} —{' '}
-                                                {ingredient.RecipeIngredient.quantity}{' '}
-                                                {ingredient.unit}
-                                            </li>
-                                        ))}
-                                    </ul>
+                                    {recipe.description && (
+                                        <p className="recipe-description">
+                                            {recipe.description}
+                                        </p>
+                                    )}
 
-                                    <h4>Instructions</h4>
-                                    <p>{recipe.instructions}</p>
+                                    <div>
+                                        <h4 className="recipe-section-label">
+                                            Ingrédients
+                                        </h4>
+                                        <ul className="ingredient-chips">
+                                            {recipe.ingredients.map(
+                                                (ingredient) => (
+                                                    <li key={ingredient.id}>
+                                                        <strong>
+                                                            {ingredient.name}
+                                                        </strong>
+                                                        {' · '}
+                                                        {
+                                                            ingredient
+                                                                .RecipeIngredient
+                                                                .quantity
+                                                        }{' '}
+                                                        {ingredient.unit}
+                                                    </li>
+                                                ),
+                                            )}
+                                        </ul>
+                                    </div>
 
-                                    <button
-                                        type="button"
-                                        className="btn btn-secondary"
-                                        disabled={busy}
-                                        onClick={() => {
-                                            selectRecipe(recipe);
-                                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                                        }}
-                                    >
-                                        Modifier
-                                    </button>
+                                    <div>
+                                        <h4 className="recipe-section-label">
+                                            Instructions
+                                        </h4>
+                                        <p className="recipe-instructions">
+                                            {recipe.instructions}
+                                        </p>
+                                    </div>
 
-                                    <button
-                                        type="button"
-                                        className="btn btn-danger"
-                                        disabled={busy}
-                                        onClick={() => setToDelete(recipe)}
-                                    >
-                                        Supprimer
-                                    </button>
+                                    <div className="recipe-card-footer">
+                                        <button
+                                            type="button"
+                                            className="btn btn-secondary btn-sm"
+                                            disabled={busy}
+                                            onClick={() => {
+                                                selectRecipe(recipe);
+                                                window.scrollTo({
+                                                    top: 0,
+                                                    behavior: 'smooth',
+                                                });
+                                            }}
+                                        >
+                                            Modifier
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="btn btn-danger btn-sm"
+                                            disabled={busy}
+                                            onClick={() => setToDelete(recipe)}
+                                        >
+                                            Supprimer
+                                        </button>
+                                    </div>
                                 </article>
                             )}
                         />

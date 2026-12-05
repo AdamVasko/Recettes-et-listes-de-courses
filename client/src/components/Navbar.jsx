@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function Navbar() {
@@ -13,6 +13,9 @@ export function Navbar() {
         }
     }
 
+    const linkClass = ({ isActive }) =>
+        isActive ? 'nav-link active' : 'nav-link';
+
     return (
         <header className="navbar">
             <div className="navbar-inner">
@@ -21,18 +24,40 @@ export function Navbar() {
                 </Link>
 
                 <nav className="navbar-links" aria-label="Navigation principale">
-                    <Link to="/">Accueil</Link>
-                    <Link to="/recipes">Recettes</Link>
-                    <Link to="/ingredients">Ingrédients</Link>
-                    {user && <Link to="/mes-recettes">Mes recettes</Link>}
-                    {user && <Link to="/shopping-lists">Mes listes de courses</Link>}
+                    <NavLink to="/" end className={linkClass}>
+                        Accueil
+                    </NavLink>
+                    <NavLink to="/recipes" className={linkClass}>
+                        Recettes
+                    </NavLink>
+                    <NavLink to="/ingredients" className={linkClass}>
+                        Ingrédients
+                    </NavLink>
+
+                    {user && (
+                        <NavLink to="/mes-recettes" className={linkClass}>
+                            Mes recettes
+                        </NavLink>
+                    )}
+                    {user && (
+                        <NavLink to="/shopping-lists" className={linkClass}>
+                            Mes listes
+                        </NavLink>
+                    )}
 
                     {user?.role === 'admin' && (
-                        <>
-                            <Link to="/admin/users">Utilisateurs</Link>
-                            <Link to="/admin/ingredients">Gérer les ingrédients</Link>
-                            <Link to="/admin/recipes">Modérer les recettes</Link>
-                        </>
+                        <div className="nav-admin-group">
+                            <span className="nav-admin-label">Admin</span>
+                            <NavLink to="/admin/users" className={linkClass}>
+                                Utilisateurs
+                            </NavLink>
+                            <NavLink to="/admin/ingredients" className={linkClass}>
+                                Catalogue
+                            </NavLink>
+                            <NavLink to="/admin/recipes" className={linkClass}>
+                                Modération
+                            </NavLink>
+                        </div>
                     )}
                 </nav>
 
@@ -44,7 +69,7 @@ export function Navbar() {
                             </span>
                             <button
                                 type="button"
-                                className="btn btn-secondary"
+                                className="btn btn-secondary btn-sm"
                                 onClick={handleLogout}
                             >
                                 Déconnexion
@@ -52,10 +77,10 @@ export function Navbar() {
                         </>
                     ) : (
                         <>
-                            <Link to="/login" className="btn btn-secondary">
+                            <Link to="/login" className="btn btn-secondary btn-sm">
                                 Connexion
                             </Link>
-                            <Link to="/register" className="btn btn-primary">
+                            <Link to="/register" className="btn btn-primary btn-sm">
                                 Inscription
                             </Link>
                         </>

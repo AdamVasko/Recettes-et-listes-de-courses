@@ -9,26 +9,48 @@ export function IngredientsPage() {
     useEffect(() => {
         api.get('/ingredients')
             .then(setIngredients)
-            .catch((err) => setError(err.message));
+            .catch((requestError) => setError(requestError.message));
     }, []);
 
     return (
         <section className="card">
-            <h1>Catalogue des ingrédients</h1>
+            <div className="page-header">
+                <div>
+                    <h1>Catalogue des ingrédients</h1>
+                    <p className="page-subtitle">
+                        Liste de référence des ingrédients disponibles pour vos
+                        recettes et vos courses.
+                    </p>
+                </div>
+            </div>
 
             {error && <p role="alert">{error}</p>}
-            {!error && ingredients === null && <p>Chargement…</p>}
+            {!error && ingredients === null && (
+                <p className="status-text">Chargement…</p>
+            )}
 
             {ingredients !== null && (
                 <DataList
                     items={ingredients}
-                    getLabel={(ingredient) => ingredient.name}
+                    layout="compact"
+                    placeholder="Rechercher un ingrédient..."
+                    getLabel={(ingredient) =>
+                        `${ingredient.name} ${ingredient.category}`
+                    }
                     renderItem={(ingredient) => (
-                        <>
-                            <strong>{ingredient.name}</strong>
-                            {' · '}{ingredient.category}
-                            {' · '}{ingredient.unit}
-                        </>
+                        <div className="ingredient-card">
+                            <span className="ingredient-card-title">
+                                {ingredient.name}
+                            </span>
+                            <div className="recipe-meta">
+                                <span className="pill pill-sage">
+                                    {ingredient.category}
+                                </span>
+                                <span className="pill pill-neutral">
+                                    {ingredient.unit}
+                                </span>
+                            </div>
+                        </div>
                     )}
                 />
             )}

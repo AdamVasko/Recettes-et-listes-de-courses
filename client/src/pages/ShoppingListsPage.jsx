@@ -107,7 +107,9 @@ export function ShoppingListsPage() {
 
     async function handleQuantity(event, item) {
         event.preventDefault();
-        const quantity = Number(new FormData(event.currentTarget).get('quantity'));
+        const quantity = Number(
+            new FormData(event.currentTarget).get('quantity'),
+        );
 
         setError('');
         setBusy(true);
@@ -179,59 +181,39 @@ export function ShoppingListsPage() {
     if (lists === null) {
         return (
             <section className="card">
-                <h1>Mes listes de courses</h1>
-                {error ? <p role="alert">{error}</p> : <p>Chargement…</p>}
+                <div className="page-header">
+                    <h1>Mes listes de courses</h1>
+                </div>
+                {error ? (
+                    <p role="alert">{error}</p>
+                ) : (
+                    <p className="status-text">Chargement…</p>
+                )}
             </section>
         );
     }
 
+    const checkedCount =
+        selectedList?.items?.filter((item) => item.isChecked).length ?? 0;
+    const totalCount = selectedList?.items?.length ?? 0;
+
     return (
         <section className="card">
-            <h1>Mes listes de courses</h1>
-            {error && <p role="alert">{error}</p>}
+            <div className="page-header">
+                <div>
+                    <h1>
+                        {selectedList
+                            ? selectedList.name
+                            : 'Mes listes de courses'}
+                    </h1>
+                    <p className="page-subtitle">
+                        {selectedList
+                            ? `${checkedCount} sur ${totalCount} article(s) cochés`
+                            : 'Organisez vos courses privées et importez directement vos recettes.'}
+                    </p>
+                </div>
 
-            {!selectedList ? (
-                <>
-                    <form onSubmit={handleCreate}>
-                        <fieldset disabled={busy}>
-                            <label>
-                                Nom de la nouvelle liste
-                                <input name="name" maxLength={255} required />
-                            </label>
-                            <button type="submit" className="btn btn-primary">
-                                Créer une liste
-                            </button>
-                        </fieldset>
-                    </form>
-
-                    {lists.length === 0 ? (
-                        <p>Tu n’as pas encore de liste de courses.</p>
-                    ) : (
-                        lists.map((list) => (
-                            <article key={list.id}>
-                                <h2>{list.name}</h2>
-                                <p>{list.items?.length ?? 0} article(s)</p>
-                                <button
-                                    type="button"
-                                    className="btn btn-primary"
-                                    onClick={() => setSelectedId(list.id)}
-                                >
-                                    Ouvrir
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-danger"
-                                    disabled={busy}
-                                    onClick={() => setToDelete({ type: 'list', list })}
-                                >
-                                    Supprimer
-                                </button>
-                            </article>
-                        ))
-                    )}
-                </>
-            ) : (
-                <>
+                {selectedList && (
                     <button
                         type="button"
                         className="btn btn-secondary"
@@ -239,118 +221,309 @@ export function ShoppingListsPage() {
                     >
                         Retour à mes listes
                     </button>
+                )}
+            </div>
 
-                    <h2>{selectedList.name}</h2>
+            {error && <p role="alert">{error}</p>}
 
-                    <h3>Ajouter un article</h3>
-                    <form onSubmit={handleAddItem}>
-                        <fieldset disabled={busy}>
-                            <label>
-                                Ingrédient du catalogue (facultatif)
-                                <select name="ingredientId" defaultValue="">
-                                    <option value="">Article saisi librement</option>
-                                    {ingredients.map((ingredient) => (
-                                        <option key={ingredient.id} value={ingredient.id}>
-                                            {ingredient.name} ({ingredient.unit})
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            <label>
-                                Nom si article libre
-                                <input name="customName" maxLength={255} />
-                            </label>
-                            <label>
-                                Unité si article libre
-                                <input name="unit" />
-                            </label>
-                            <label>
-                                Quantité
-                                <input
-                                    name="quantity"
-                                    type="number"
-                                    min="0.01"
-                                    step="any"
-                                    defaultValue="1"
-                                    required
-                                />
-                            </label>
-                            <button type="submit" className="btn btn-primary">
-                                Ajouter
-                            </button>
-                        </fieldset>
-                    </form>
-
-                    <h3>Importer les ingrédients d’une recette</h3>
-                    <form onSubmit={handleImport}>
-                        <fieldset disabled={busy}>
-                            <select name="recipeId" defaultValue="" required>
-                                <option value="">Choisir une recette</option>
-                                {recipes.map((recipe) => (
-                                    <option key={recipe.id} value={recipe.id}>
-                                        {recipe.title}
-                                    </option>
-                                ))}
-                            </select>
-                            <button type="submit" className="btn btn-secondary">
-                                Importer
-                            </button>
-                        </fieldset>
-                    </form>
-
-                    <h3>Articles</h3>
-                    {selectedList.items?.length ? (
-                        selectedList.items.map((item) => (
-                            <article key={item.id}>
-                                <label>
+            {!selectedList ? (
+                <>
+                    <div className="form-panel">
+                        <form onSubmit={handleCreate}>
+                            <fieldset disabled={busy} className="inline-form">
+                                <div className="form-group">
+                                    <label htmlFor="new-list-name">
+                                        Nouvelle liste de courses
+                                    </label>
                                     <input
-                                        type="checkbox"
-                                        checked={item.isChecked}
-                                        disabled={busy}
-                                        onChange={() => handleToggle(item)}
-                                    />
-                                    {item.ingredient?.name ?? item.customName}
-                                </label>
-
-                                <form onSubmit={(event) => handleQuantity(event, item)}>
-                                    <input
-                                        name="quantity"
-                                        type="number"
-                                        min="0.01"
-                                        step="any"
-                                        defaultValue={item.quantity}
+                                        id="new-list-name"
+                                        name="name"
+                                        placeholder="Ex. Courses de la semaine"
+                                        maxLength={255}
                                         required
                                     />
-                                    <span>
-                                        {item.unit ?? item.ingredient?.unit ?? ''}
-                                    </span>
+                                </div>
+                                <button
+                                    type="submit"
+                                    className="btn btn-primary"
+                                >
+                                    Créer une liste
+                                </button>
+                            </fieldset>
+                        </form>
+                    </div>
+
+                    {lists.length === 0 ? (
+                        <p className="empty-state">
+                            Tu n’as pas encore de liste de courses.
+                        </p>
+                    ) : (
+                        <div className="datalist-grid">
+                            {lists.map((list) => {
+                                const count = list.items?.length ?? 0;
+                                const done =
+                                    list.items?.filter((item) => item.isChecked)
+                                        .length ?? 0;
+
+                                return (
+                                    <article
+                                        key={list.id}
+                                        className="recipe-card"
+                                    >
+                                        <div className="recipe-card-header">
+                                            <h2>{list.name}</h2>
+                                            <span className="pill pill-sage">
+                                                {count} article
+                                                {count > 1 ? 's' : ''}
+                                            </span>
+                                        </div>
+
+                                        <p className="recipe-description">
+                                            {count === 0
+                                                ? 'Liste vide pour le moment.'
+                                                : `${done} sur ${count} coché(s).`}
+                                        </p>
+
+                                        <div className="recipe-card-footer">
+                                            <button
+                                                type="button"
+                                                className="btn btn-primary btn-sm"
+                                                onClick={() =>
+                                                    setSelectedId(list.id)
+                                                }
+                                            >
+                                                Ouvrir
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="btn btn-danger btn-sm"
+                                                disabled={busy}
+                                                onClick={() =>
+                                                    setToDelete({
+                                                        type: 'list',
+                                                        list,
+                                                    })
+                                                }
+                                            >
+                                                Supprimer
+                                            </button>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    )}
+                </>
+            ) : (
+                <>
+                    <div className="shopping-detail-panels">
+                        <div className="form-panel">
+                            <h3>Ajouter un article</h3>
+                            <form onSubmit={handleAddItem}>
+                                <fieldset disabled={busy}>
+                                    <div className="form-grid">
+                                        <div className="form-group">
+                                            <label htmlFor="item-ingredient">
+                                                Ingrédient du catalogue
+                                            </label>
+                                            <select
+                                                id="item-ingredient"
+                                                name="ingredientId"
+                                                defaultValue=""
+                                            >
+                                                <option value="">
+                                                    Article saisi librement
+                                                </option>
+                                                {ingredients.map(
+                                                    (ingredient) => (
+                                                        <option
+                                                            key={ingredient.id}
+                                                            value={ingredient.id}
+                                                        >
+                                                            {ingredient.name} (
+                                                            {ingredient.unit})
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label htmlFor="item-qty">
+                                                Quantité
+                                            </label>
+                                            <input
+                                                id="item-qty"
+                                                name="quantity"
+                                                type="number"
+                                                min="0.01"
+                                                step="any"
+                                                defaultValue="1"
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label htmlFor="item-custom">
+                                                Nom (si article libre)
+                                            </label>
+                                            <input
+                                                id="item-custom"
+                                                name="customName"
+                                                placeholder="Ex. Pain complet"
+                                                maxLength={255}
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label htmlFor="item-unit">
+                                                Unité (si article libre)
+                                            </label>
+                                            <input
+                                                id="item-unit"
+                                                name="unit"
+                                                placeholder="Ex. pièce, g..."
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        className="actions-cell"
+                                        style={{ marginTop: '1rem' }}
+                                    >
+                                        <button
+                                            type="submit"
+                                            className="btn btn-primary"
+                                        >
+                                            Ajouter l’article
+                                        </button>
+                                    </div>
+                                </fieldset>
+                            </form>
+                        </div>
+
+                        <div className="form-panel">
+                            <h3>Importer une recette</h3>
+                            <p
+                                className="page-subtitle"
+                                style={{ marginBottom: '1rem' }}
+                            >
+                                Ajoute automatiquement tous les ingrédients
+                                d’une recette dans cette liste.
+                            </p>
+                            <form onSubmit={handleImport}>
+                                <fieldset disabled={busy}>
+                                    <div className="form-group">
+                                        <label htmlFor="import-recipe">
+                                            Recette
+                                        </label>
+                                        <select
+                                            id="import-recipe"
+                                            name="recipeId"
+                                            defaultValue=""
+                                            required
+                                        >
+                                            <option value="">
+                                                Choisir une recette
+                                            </option>
+                                            {recipes.map((recipe) => (
+                                                <option
+                                                    key={recipe.id}
+                                                    value={recipe.id}
+                                                >
+                                                    {recipe.title}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
                                     <button
                                         type="submit"
                                         className="btn btn-secondary"
-                                        disabled={busy}
                                     >
-                                        Modifier la quantité
+                                        Importer les ingrédients
                                     </button>
-                                </form>
+                                </fieldset>
+                            </form>
+                        </div>
+                    </div>
 
-                                <button
-                                    type="button"
-                                    className="btn btn-danger"
-                                    disabled={busy}
-                                    onClick={() =>
-                                        setToDelete({
-                                            type: 'item',
-                                            listId: selectedList.id,
-                                            item,
-                                        })
-                                    }
+                    <h2>Articles</h2>
+                    {selectedList.items?.length ? (
+                        <div className="datalist-stack">
+                            {selectedList.items.map((item) => (
+                                <article
+                                    key={item.id}
+                                    className={`shopping-item ${
+                                        item.isChecked ? 'is-checked' : ''
+                                    }`}
                                 >
-                                    Supprimer l’article
-                                </button>
-                            </article>
-                        ))
+                                    <label className="shopping-item-check">
+                                        <input
+                                            type="checkbox"
+                                            checked={item.isChecked}
+                                            disabled={busy}
+                                            onChange={() =>
+                                                handleToggle(item)
+                                            }
+                                        />
+                                        <span className="shopping-item-name">
+                                            {item.ingredient?.name ??
+                                                item.customName}
+                                        </span>
+                                    </label>
+
+                                    <div className="shopping-item-controls">
+                                        <form
+                                            className="quantity-form"
+                                            onSubmit={(event) =>
+                                                handleQuantity(event, item)
+                                            }
+                                        >
+                                            <input
+                                                name="quantity"
+                                                type="number"
+                                                min="0.01"
+                                                step="any"
+                                                defaultValue={item.quantity}
+                                                required
+                                            />
+                                            <span className="quantity-unit">
+                                                {item.unit ??
+                                                    item.ingredient?.unit ??
+                                                    ''}
+                                            </span>
+                                            <button
+                                                type="submit"
+                                                className="btn btn-secondary btn-sm"
+                                                disabled={busy}
+                                            >
+                                                Mettre à jour
+                                            </button>
+                                        </form>
+
+                                        <button
+                                            type="button"
+                                            className="btn btn-danger btn-sm"
+                                            disabled={busy}
+                                            onClick={() =>
+                                                setToDelete({
+                                                    type: 'item',
+                                                    listId: selectedList.id,
+                                                    item,
+                                                })
+                                            }
+                                        >
+                                            Supprimer
+                                        </button>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
                     ) : (
-                        <p>Cette liste ne contient pas encore d’articles.</p>
+                        <p className="empty-state">
+                            Cette liste ne contient pas encore d’articles.
+                        </p>
                     )}
                 </>
             )}
@@ -364,8 +537,14 @@ export function ShoppingListsPage() {
                 }
                 message={
                     toDelete?.type === 'item'
-                        ? `Supprimer « ${toDelete.item.customName ?? toDelete.item.ingredient?.name ?? 'cet article'} » ?`
-                        : `Supprimer définitivement « ${toDelete?.list.name ?? ''} » ?`
+                        ? `Supprimer « ${
+                              toDelete.item.customName ??
+                              toDelete.item.ingredient?.name ??
+                              'cet article'
+                          } » ?`
+                        : `Supprimer définitivement « ${
+                              toDelete?.list.name ?? ''
+                          } » ?`
                 }
                 confirmLabel="Supprimer"
                 isDanger

@@ -13,7 +13,7 @@ export function AdminIngredientsPage() {
     useEffect(() => {
         api.get('/ingredients')
             .then(setIngredients)
-            .catch((err) => setError(err.message));
+            .catch((requestError) => setError(requestError.message));
     }, []);
 
     function selectIngredient(ingredient) {
@@ -37,9 +37,14 @@ export function AdminIngredientsPage() {
 
         try {
             if (editing) {
-                const updated = await api.put(`/ingredients/${editing.id}`, data);
+                const updated = await api.put(
+                    `/ingredients/${editing.id}`,
+                    data,
+                );
                 setIngredients((current) =>
-                    current.map((item) => item.id === updated.id ? updated : item),
+                    current.map((item) =>
+                        item.id === updated.id ? updated : item,
+                    ),
                 );
                 setEditing(null);
             } else {
@@ -47,8 +52,8 @@ export function AdminIngredientsPage() {
                 setIngredients((current) => [...current, created]);
                 form.reset();
             }
-        } catch (err) {
-            setError(err.message);
+        } catch (requestError) {
+            setError(requestError.message);
         } finally {
             setBusy(false);
         }
@@ -62,10 +67,12 @@ export function AdminIngredientsPage() {
 
         try {
             await api.delete(`/ingredients/${id}`);
-            setIngredients((current) => current.filter((item) => item.id !== id));
+            setIngredients((current) =>
+                current.filter((item) => item.id !== id),
+            );
             if (editing?.id === id) setEditing(null);
-        } catch (err) {
-            setError(err.message);
+        } catch (requestError) {
+            setError(requestError.message);
         } finally {
             setBusy(false);
         }
@@ -73,99 +80,145 @@ export function AdminIngredientsPage() {
 
     return (
         <section className="card">
-            <h1>Gestion des ingrédients</h1>
+            <div className="page-header">
+                <div>
+                    <h1>Gestion des ingrédients</h1>
+                    <p className="page-subtitle">
+                        Ajoutez ou mettez à jour les ingrédients partagés sur
+                        toute la plateforme.
+                    </p>
+                </div>
+            </div>
 
             {error && <p role="alert">{error}</p>}
-            {ingredients === null && !error && <p>Chargement…</p>}
+            {ingredients === null && !error && (
+                <p className="status-text">Chargement…</p>
+            )}
 
             {ingredients !== null && (
                 <>
-                    <h2>{editing ? `Modifier ${editing.name}` : 'Ajouter un ingrédient'}</h2>
+                    <div className="form-panel">
+                        <h2>
+                            {editing
+                                ? `Modifier « ${editing.name} »`
+                                : 'Ajouter un ingrédient'}
+                        </h2>
 
-                    <form key={editing?.id ?? 'new'} onSubmit={handleSubmit}>
-                        <fieldset disabled={busy}>
-                            <p>
-                                <label>
-                                    Nom
-                                    <input
-                                        name="name"
-                                        required
-                                        maxLength={255}
-                                        defaultValue={editing?.name ?? ''}
-                                    />
-                                </label>
-                            </p>
+                        <form
+                            key={editing?.id ?? 'new'}
+                            onSubmit={handleSubmit}
+                        >
+                            <fieldset disabled={busy}>
+                                <div className="form-grid">
+                                    <div className="form-group">
+                                        <label htmlFor="ing-name">Nom</label>
+                                        <input
+                                            id="ing-name"
+                                            name="name"
+                                            required
+                                            maxLength={255}
+                                            defaultValue={editing?.name ?? ''}
+                                        />
+                                    </div>
 
-                            <p>
-                                <label>
-                                    Unité
-                                    <input
-                                        name="unit"
-                                        required
-                                        maxLength={255}
-                                        defaultValue={editing?.unit ?? 'g'}
-                                    />
-                                </label>
-                            </p>
+                                    <div className="form-group">
+                                        <label htmlFor="ing-unit">Unité</label>
+                                        <input
+                                            id="ing-unit"
+                                            name="unit"
+                                            required
+                                            maxLength={255}
+                                            defaultValue={editing?.unit ?? 'g'}
+                                        />
+                                    </div>
 
-                            <p>
-                                <label>
-                                    Catégorie
-                                    <input
-                                        name="category"
-                                        required
-                                        maxLength={255}
-                                        defaultValue={editing?.category ?? 'Autre'}
-                                    />
-                                </label>
-                            </p>
+                                    <div className="form-group">
+                                        <label htmlFor="ing-category">
+                                            Catégorie
+                                        </label>
+                                        <input
+                                            id="ing-category"
+                                            name="category"
+                                            required
+                                            maxLength={255}
+                                            defaultValue={
+                                                editing?.category ?? 'Autre'
+                                            }
+                                        />
+                                    </div>
+                                </div>
 
-                            <button type="submit" className="btn btn-primary">
-                                {editing ? 'Enregistrer' : 'Ajouter'}
-                            </button>
-
-                            {editing && (
-                                <button
-                                    type="button"
-                                    className="btn btn-secondary"
-                                    onClick={() => selectIngredient(null)}
+                                <div
+                                    className="actions-cell"
+                                    style={{ marginTop: '1rem' }}
                                 >
-                                    Annuler
-                                </button>
-                            )}
-                        </fieldset>
-                    </form>
+                                    <button
+                                        type="submit"
+                                        className="btn btn-primary"
+                                    >
+                                        {editing ? 'Enregistrer' : 'Ajouter'}
+                                    </button>
 
-                    <h2>Catalogue</h2>
+                                    {editing && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-secondary"
+                                            onClick={() => selectIngredient(null)}
+                                        >
+                                            Annuler
+                                        </button>
+                                    )}
+                                </div>
+                            </fieldset>
+                        </form>
+                    </div>
+
+                    <h2 className="section-divider">Catalogue</h2>
 
                     <DataList
                         items={ingredients}
-                        getLabel={(item) => item.name}
+                        layout="list"
+                        placeholder="Filtrer le catalogue..."
+                        getLabel={(item) =>
+                            `${item.name} ${item.category}`
+                        }
                         renderItem={(item) => (
-                            <>
-                                <strong>{item.name}</strong> · {item.category} · {item.unit}
+                            <div className="list-row-card">
+                                <div className="recipe-meta">
+                                    <strong>{item.name}</strong>
+                                    <span className="pill pill-sage">
+                                        {item.category}
+                                    </span>
+                                    <span className="pill pill-neutral">
+                                        {item.unit}
+                                    </span>
+                                </div>
+
                                 <div className="actions-cell">
                                     <button
                                         type="button"
-                                        className="btn btn-secondary"
+                                        className="btn btn-secondary btn-sm"
                                         disabled={busy}
                                         onClick={() => {
                                             selectIngredient(item);
-                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                            window.scrollTo({
+                                                top: 0,
+                                                behavior: 'smooth',
+                                            });
                                         }}
                                     >
                                         Modifier
                                     </button>
                                     <button
                                         type="button"
-                                        className="btn btn-danger"
+                                        className="btn btn-danger btn-sm"
                                         disabled={busy}
                                         onClick={() => setToDelete(item)}
                                     >
                                         Supprimer
                                     </button>
                                 </div>
-                            </>
+                            </div>
                         )}
                     />
                 </>

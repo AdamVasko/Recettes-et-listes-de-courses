@@ -9,42 +9,64 @@ export function RecipesPage() {
     useEffect(() => {
         api.get('/recipes')
             .then(setRecipes)
-            .catch((err) => setError(err.message));
+            .catch((requestError) => setError(requestError.message));
     }, []);
 
     return (
         <section className="card">
-            <h1>Recettes publiques</h1>
+            <div className="page-header">
+                <div>
+                    <h1>Recettes publiques</h1>
+                    <p className="page-subtitle">
+                        Parcourez les recettes partagées et leurs ingrédients associés.
+                    </p>
+                </div>
+            </div>
 
             {error && <p role="alert">{error}</p>}
-            {!error && recipes === null && <p>Chargement…</p>}
+            {!error && recipes === null && (
+                <p className="status-text">Chargement…</p>
+            )}
 
             {recipes !== null && (
                 <DataList
                     items={recipes}
+                    placeholder="Rechercher une recette..."
                     getLabel={(recipe) => recipe.title}
                     renderItem={(recipe) => (
-                        <article>
-                            <h2>{recipe.title}</h2>
-                            {recipe.description && <p>{recipe.description}</p>}
+                        <article className="recipe-card">
+                            <div className="recipe-card-header">
+                                <h2>{recipe.title}</h2>
+                                {recipe.prepTime != null && (
+                                    <span className="pill pill-primary">
+                                        {recipe.prepTime} min
+                                    </span>
+                                )}
+                            </div>
 
-                            {recipe.prepTime != null && (
-                                <p>Préparation en {recipe.prepTime} min</p>
+                            {recipe.description && (
+                                <p className="recipe-description">
+                                    {recipe.description}
+                                </p>
                             )}
 
                             {recipe.ingredients.length > 0 && (
-                                <>
-                                    <h3>Ingrédients</h3>
-                                    <ul>
+                                <div>
+                                    <h3 className="recipe-section-label">
+                                        Ingrédients
+                                    </h3>
+                                    <ul className="ingredient-chips">
                                         {recipe.ingredients.map((ingredient) => (
                                             <li key={ingredient.id}>
-                                                {ingredient.name} —{' '}
-                                                {ingredient.RecipeIngredient.quantity}{' '}
+                                                <strong>{ingredient.name}</strong>
+                                                {' · '}
+                                                {ingredient.RecipeIngredient.quantity}
+                                                {' '}
                                                 {ingredient.unit}
                                             </li>
                                         ))}
                                     </ul>
-                                </>
+                                </div>
                             )}
                         </article>
                     )}

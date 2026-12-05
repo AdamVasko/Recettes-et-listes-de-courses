@@ -24,7 +24,9 @@ export function AdminRecipesPage() {
 
         try {
             await api.patch(`/admin/recipes/${id}/unpublish`);
-            setRecipes((current) => current.filter((recipe) => recipe.id !== id));
+            setRecipes((current) =>
+                current.filter((recipe) => recipe.id !== id),
+            );
         } catch (error) {
             setActionError(error.message);
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -35,31 +37,56 @@ export function AdminRecipesPage() {
 
     return (
         <section className="card">
-            <h1>Modération des recettes</h1>
+            <div className="page-header">
+                <div>
+                    <h1>Modération des recettes</h1>
+                    <p className="page-subtitle">
+                        Supervisez les recettes publiées et repassez-les en privé
+                        si nécessaire.
+                    </p>
+                </div>
+            </div>
 
             {loadError && <p role="alert">{loadError}</p>}
             {actionError && <p role="alert">{actionError}</p>}
-            {!loadError && recipes === null && <p>Chargement…</p>}
+            {!loadError && recipes === null && (
+                <p className="status-text">Chargement…</p>
+            )}
 
-            {recipes?.length === 0 && <p>Aucune recette publique à modérer.</p>}
+            {recipes?.length === 0 && (
+                <p className="empty-state">
+                    Aucune recette publique à modérer.
+                </p>
+            )}
 
             {recipes?.length > 0 && (
                 <DataList
                     items={recipes}
+                    placeholder="Rechercher une recette à modérer..."
                     getLabel={(recipe) => recipe.title}
                     renderItem={(recipe) => (
-                        <article>
-                            <h2>{recipe.title}</h2>
-                            {recipe.description && <p>{recipe.description}</p>}
+                        <article className="recipe-card">
+                            <div className="recipe-card-header">
+                                <h2>{recipe.title}</h2>
+                                <span className="pill pill-sage">Publique</span>
+                            </div>
 
-                            <button
-                                type="button"
-                                className="btn btn-danger"
-                                disabled={busy}
-                                onClick={() => setSelectedRecipe(recipe)}
-                            >
-                                Retirer du catalogue
-                            </button>
+                            {recipe.description && (
+                                <p className="recipe-description">
+                                    {recipe.description}
+                                </p>
+                            )}
+
+                            <div className="recipe-card-footer">
+                                <button
+                                    type="button"
+                                    className="btn btn-danger btn-sm"
+                                    disabled={busy}
+                                    onClick={() => setSelectedRecipe(recipe)}
+                                >
+                                    Retirer du catalogue
+                                </button>
+                            </div>
                         </article>
                     )}
                 />
