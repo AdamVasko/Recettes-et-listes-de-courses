@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { DataList } from '../components/DataList';
 import { api } from '../services/api';
 
 export function MyRecipesPage() {
     const [recipes, setRecipes] = useState(null);
     const [ingredients, setIngredients] = useState([]);
+    const [editing, setEditing] = useState(null);
+    const [toDelete, setToDelete] = useState(null);
     const [loadError, setLoadError] = useState('');
     const [saveError, setSaveError] = useState('');
-    const [saving, setSaving] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
+    const [busy, setBusy] = useState(false);
 
     useEffect(() => {
         Promise.all([api.get('/recipes/mine'), api.get('/ingredients')])
@@ -17,6 +21,18 @@ export function MyRecipesPage() {
             })
             .catch((error) => setLoadError(error.message));
     }, []);
+
+    const quantities = new Map(
+        editing?.ingredients.map((ingredient) => [
+            ingredient.id,
+            ingredient.RecipeIngredient.quantity,
+        ]) ?? [],
+    );
+
+    function selectRecipe(recipe) {
+        setSaveError('');
+        setEditing(recipe);
+    }
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -38,25 +54,51 @@ export function MyRecipesPage() {
             return;
         }
 
+        const payload = {
+            title: fields.get('title'),
+            description: fields.get('description'),
+            instructions: fields.get('instructions'),
+            prepTime: prepTime === '' ? null : Number(prepTime),
+            isPublic: fields.has('isPublic'),
+            ingredients: selectedIngredients,
+        };
+
         setSaveError('');
-        setSaving(true);
+        setBusy(true);
 
         try {
-            const recipe = await api.post('/recipes', {
-                title: fields.get('title'),
-                description: fields.get('description'),
-                instructions: fields.get('instructions'),
-                prepTime: prepTime === '' ? null : Number(prepTime),
-                isPublic: fields.has('isPublic'),
-                ingredients: selectedIngredients,
-            });
-
-            setRecipes((current) => [...current, recipe]);
-            form.reset();
+            if (editing) {
+                const updated = await api.put(`/recipes/${editing.id}`, payload);
+                setRecipes((current) =>
+                    current.map((recipe) => recipe.id === updated.id ? updated : recipe),
+                );
+                setEditing(null);
+            } else {
+                const created = await api.post('/recipes', payload);
+                setRecipes((current) => [...current, created]);
+                form.reset();
+            }
         } catch (error) {
             setSaveError(error.message);
         } finally {
-            setSaving(false);
+            setBusy(false);
+        }
+    }
+
+    async function handleDelete() {
+        const recipe = toDelete;
+        setToDelete(null);
+        setDeleteError('');
+        setBusy(true);
+
+        try {
+            await api.delete(`/recipes/${recipe.id}`);
+            setRecipes((current) => current.filter((item) => item.id !== recipe.id));
+            if (editing?.id === recipe.id) selectRecipe(null);
+        } catch (error) {
+            setDeleteError(error.message);
+        } finally {
+            setBusy(false);
         }
     }
 
@@ -69,35 +111,53 @@ export function MyRecipesPage() {
 
             {recipes !== null && (
                 <>
-                    <h2>Créer une recette</h2>
+                    <h2>{editing ? `Modifier ${editing.title}` : 'Créer une recette'}</h2>
 
-                    <form onSubmit={handleSubmit}>
-                        <fieldset disabled={saving}>
+                    <form key={editing?.id ?? 'new'} onSubmit={handleSubmit}>
+                        <fieldset disabled={busy}>
                             <p>
                                 <label>
                                     Titre
-                                    <input name="title" required maxLength={255} />
+                                    <input
+                                        name="title"
+                                        required
+                                        maxLength={255}
+                                        defaultValue={editing?.title ?? ''}
+                                    />
                                 </label>
                             </p>
 
                             <p>
                                 <label>
                                     Description
-                                    <textarea name="description" />
+                                    <textarea
+                                        name="description"
+                                        defaultValue={editing?.description ?? ''}
+                                    />
                                 </label>
                             </p>
 
                             <p>
                                 <label>
                                     Instructions
-                                    <textarea name="instructions" required />
+                                    <textarea
+                                        name="instructions"
+                                        required
+                                        defaultValue={editing?.instructions ?? ''}
+                                    />
                                 </label>
                             </p>
 
                             <p>
                                 <label>
                                     Temps de préparation en minutes
-                                    <input name="prepTime" type="number" min="1" step="1" />
+                                    <input
+                                        name="prepTime"
+                                        type="number"
+                                        min="1"
+                                        step="1"
+                                        defaultValue={editing?.prepTime ?? ''}
+                                    />
                                 </label>
                             </p>
 
@@ -113,6 +173,7 @@ export function MyRecipesPage() {
                                             type="number"
                                             min="0.01"
                                             step="any"
+                                            defaultValue={quantities.get(ingredient.id) ?? ''}
                                         />
                                     </label>
                                 </p>
@@ -120,20 +181,36 @@ export function MyRecipesPage() {
 
                             <p>
                                 <label>
-                                    <input name="isPublic" type="checkbox" />
+                                    <input
+                                        name="isPublic"
+                                        type="checkbox"
+                                        defaultChecked={editing?.isPublic ?? false}
+                                    />
                                     Rendre la recette publique
                                 </label>
                             </p>
 
                             <button type="submit" className="btn btn-primary">
-                                {saving ? 'Enregistrement…' : 'Créer la recette'}
+                                {editing ? 'Enregistrer les modifications' : 'Créer la recette'}
                             </button>
+
+                            {editing && (
+                                <button
+                                    type="button"
+                                    className="btn btn-secondary"
+                                    onClick={() => selectRecipe(null)}
+                                >
+                                    Annuler
+                                </button>
+                            )}
                         </fieldset>
 
                         {saveError && <p role="alert">{saveError}</p>}
                     </form>
 
                     <h2>Mes recettes enregistrées</h2>
+
+                    {deleteError && <p role="alert">{deleteError}</p>}
 
                     {recipes.length === 0 ? (
                         <p>Tu n’as encore créé aucune recette.</p>
@@ -151,29 +228,56 @@ export function MyRecipesPage() {
                                         <p>Préparation en {recipe.prepTime} min</p>
                                     )}
 
-                                    {recipe.ingredients.length > 0 && (
-                                        <>
-                                            <h4>Ingrédients</h4>
-                                            <ul>
-                                                {recipe.ingredients.map((ingredient) => (
-                                                    <li key={ingredient.id}>
-                                                        {ingredient.name} —{' '}
-                                                        {ingredient.RecipeIngredient.quantity}{' '}
-                                                        {ingredient.unit}
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </>
-                                    )}
+                                    <h4>Ingrédients</h4>
+                                    <ul>
+                                        {recipe.ingredients.map((ingredient) => (
+                                            <li key={ingredient.id}>
+                                                {ingredient.name} —{' '}
+                                                {ingredient.RecipeIngredient.quantity}{' '}
+                                                {ingredient.unit}
+                                            </li>
+                                        ))}
+                                    </ul>
 
                                     <h4>Instructions</h4>
                                     <p>{recipe.instructions}</p>
+
+                                    <button
+                                        type="button"
+                                        className="btn btn-secondary"
+                                        disabled={busy}
+                                        onClick={() => {
+                                            selectRecipe(recipe);
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                        }}
+                                    >
+                                        Modifier
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="btn btn-danger"
+                                        disabled={busy}
+                                        onClick={() => setToDelete(recipe)}
+                                    >
+                                        Supprimer
+                                    </button>
                                 </article>
                             )}
                         />
                     )}
                 </>
             )}
+
+            <ConfirmModal
+                isOpen={toDelete !== null}
+                title="Supprimer la recette"
+                message={`Supprimer définitivement « ${toDelete?.title ?? ''} » ?`}
+                confirmLabel="Supprimer"
+                isDanger
+                onConfirm={handleDelete}
+                onCancel={() => setToDelete(null)}
+            />
         </section>
     );
 }
