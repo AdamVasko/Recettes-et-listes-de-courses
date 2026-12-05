@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { IngredientsPage } from './pages/IngredientsPage';
 import { RecipesPage } from './pages/RecipesPage';
+import { MyRecipesPage } from './pages/MyRecipesPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
@@ -19,6 +20,14 @@ export default function App() {
                         <Route path="/" element={<HomePage />} />
                         <Route path="/ingredients" element={<IngredientsPage />} />
                         <Route path="/recipes" element={<RecipesPage />} />
+                        <Route
+                            path="/mes-recettes"
+                            element={
+                                <ProtectedRoute>
+                                    <MyRecipesPage />
+                                </ProtectedRoute>
+                            }
+                        />
                         <Route path="/login" element={<LoginPage />} />
                         <Route path="/register" element={<RegisterPage />} />
                         <Route
