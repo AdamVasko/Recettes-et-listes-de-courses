@@ -5,6 +5,7 @@ export function DataList({
     getLabel,
     renderItem,
     placeholder = 'Rechercher…',
+    layout = 'grid',
 }) {
     const [query, setQuery] = useState('');
     const search = query.trim().toLowerCase();
@@ -12,6 +13,13 @@ export function DataList({
     const results = items.filter((item) =>
         getLabel(item).toLowerCase().includes(search),
     );
+
+    const gridClass =
+        layout === 'compact'
+            ? 'datalist-compact-grid'
+            : layout === 'list'
+              ? 'datalist-stack'
+              : 'datalist-grid';
 
     return (
         <>
@@ -34,7 +42,7 @@ export function DataList({
             {results.length === 0 ? (
                 <p className="empty-state">Aucun résultat.</p>
             ) : (
-                <ul className="datalist-grid">
+                <ul className={gridClass}>
                     {results.map((item) => (
                         <li key={item.id}>{renderItem(item)}</li>
                     ))}
