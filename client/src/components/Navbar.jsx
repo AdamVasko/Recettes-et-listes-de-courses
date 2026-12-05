@@ -25,6 +25,7 @@ export function Navbar() {
                     <Link to="/recipes">Recettes</Link>
                     <Link to="/ingredients">Ingrédients</Link>
                     {user && <Link to="/mes-recettes">Mes recettes</Link>}
+                    {user && <Link to="/shopping-lists">Mes listes de courses</Link>}
 
                     {user?.role === 'admin' && (
                         <>

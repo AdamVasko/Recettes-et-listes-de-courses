@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage';
 import { IngredientsPage } from './pages/IngredientsPage';
 import { RecipesPage } from './pages/RecipesPage';
 import { MyRecipesPage } from './pages/MyRecipesPage';
+import { ShoppingListsPage } from './pages/ShoppingListsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
@@ -29,6 +30,14 @@ export default function App() {
                             element={
                                 <ProtectedRoute>
                                     <MyRecipesPage />
+                                </ProtectedRoute>
+                            }
+                        />
+                        <Route
+                            path="/shopping-lists"
+                            element={
+                                <ProtectedRoute>
+                                    <ShoppingListsPage />
                                 </ProtectedRoute>
                             }
                         />
