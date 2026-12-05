@@ -10,6 +10,7 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const ingredientRoutes = require('./routes/ingredientRoutes');
 const recipeRoutes = require('./routes/recipeRoutes');
+const shoppingListRoutes = require('./routes/shoppingListRoutes');
 const adminRecipeRoutes = require('./routes/adminRecipeRoutes');
 
 const app = express();
@@ -33,6 +34,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/ingredients', ingredientRoutes);
 app.use('/api/recipes', recipeRoutes);
+app.use('/api/shopping-lists', shoppingListRoutes);
 app.use('/api/admin/recipes', adminRecipeRoutes);
 
 async function start() {
