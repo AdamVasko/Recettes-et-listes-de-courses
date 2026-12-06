@@ -126,7 +126,7 @@ Recettes-et-listes-de-courses/
 
 ## Vidéo de démonstration
 
-- Lien public permanent : `[À compléter avant le rendu - YouTube non répertorié ou Google Drive public]`
+- Lien public permanent : https://www.youtube.com/watch?v=Jh_jHMmscq8
 
 ## Équipe M
 
